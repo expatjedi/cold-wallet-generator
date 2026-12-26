@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang=en>
+
+<head>
+    <meta charset=UTF-8>
+    <title>Nano Cold Wallet Generator</title>
+    <meta name=description
+        content="Create your own Nano (XNO) cold wallet today and feel the freedom of loading/spending your Nano.">
+    <meta name=keywords
+        content="minimal, reliable, fast, universal, cold, wallet, generator, offline, nano, xno, cryptocurrency">
+    <meta name=viewport content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style2.css">
+</head>
+
+<body onload=generate()>
+    <div class="container">
+        <h1>Nano (XNO) Cold Wallet</h1>
+        <div class="button-group">
+            <button onclick="window.location.href='index.html'">Home</button>
+            <button onclick="generate()">Generate</button>
+            <button onclick="window.print()">Print</button>
+        </div>
+        <div class="info-box">
+            <label>Public Address (SHARE)</label>
+            <span id="public">Click Generate to create wallet</span>
+            <div id="public_qr" class="qr-code"></div>
+        </div>
+        <div class="info-box">
+            <label>Seed (SECRET)</label>
+            <span id="secret">Click Generate to create wallet</span>
+            <div id="secret_qr" class="qr-code"></div>
+        </div>
+    </div>
+        <script src=js/banano.js></script>
+        <script src=js/qrcode.js></script>
+        <script>
+            function generate() {
+                // Nano and Banano share the key scheme (blake2b(seed || index 0),
+                // ed25519 with blake2b-512); only the address prefix differs.
+                const seedBytes = nacl_randomBytes(32);
+                const privKey = bananoSeed(seedBytes);
+                const pubKey = "nano_" + bananoPubKey(bananoPrivKey(seedBytes)).slice("ban_".length);
+
+                document.getElementById("public").textContent = pubKey;
+                document.getElementById("secret").textContent = privKey;
+                document.getElementById("public_qr").textContent = "";
+                document.getElementById("secret_qr").textContent = "";
+
+                new QRCode(document.getElementById("public_qr"), {
+                    text: pubKey,
+                    width: 100,
+                    height: 100,
+                    colorDark: "#e0e0e0",
+                    colorLight: "#1e1e1e",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                new QRCode(document.getElementById("secret_qr"), {
+                    text: privKey,
+                    width: 100,
+                    height: 100,
+                    colorDark: "#e0e0e0",
+                    colorLight: "#1e1e1e",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+        </script>
+</body>
+
+</html>
